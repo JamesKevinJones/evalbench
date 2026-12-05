@@ -20,7 +20,7 @@ const initialRubric: Criterion[] = [
 
 export function EvalWorkbench() {
   const [prompt, setPrompt] = useState("How should an AI assistant propose a production fix when evidence is incomplete?");
-  const [judgeModel, setJudgeModel] = useState("gpt-4.1-mini");
+  const [judgeModel, setJudgeModel] = useState("");
   const [candidates, setCandidates] = useState(initialCandidates);
   const [rubric, setRubric] = useState(initialRubric);
   const [results, setResults] = useState<Result[]>([]);
@@ -35,9 +35,9 @@ export function EvalWorkbench() {
     event.preventDefault(); setRunning(true); setStatus("Judge is scoring each candidate against the pinned rubric…");
     try {
       const response = await fetch("/api/evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, rubric, candidates, judgeModel }) });
-      const payload = await response.json() as { error?: string; mode?: string; warning?: string; results?: Result[] };
+      const payload = await response.json() as { error?: string; mode?: string; model?: string; warning?: string; results?: Result[] };
       if (!response.ok) throw new Error(payload.error ?? "Evaluation failed.");
-      setResults(payload.results ?? []); setStatus(payload.warning ?? `Judge run complete using ${judgeModel}. Every score retains its rationale.`);
+      setResults(payload.results ?? []); setStatus(payload.warning ?? `Judge run complete using ${payload.model ?? judgeModel}. Every score retains its rationale.`);
     } catch (error) { setStatus(error instanceof Error ? error.message : "Evaluation failed."); }
     finally { setRunning(false); }
   }
@@ -48,7 +48,7 @@ export function EvalWorkbench() {
     <form onSubmit={evaluate}>
       <section className="panel setup"><div className="section-heading"><p className="eyebrow">01 / Configure</p><p>All fields are editable. The demo falls back to deterministic sample scores until you add an OpenAI key.</p></div>
         <label>Evaluation prompt<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={3} /></label>
-        <label className="judge">Judge model<input value={judgeModel} onChange={(event) => setJudgeModel(event.target.value)} /><small>Uses OpenAI chat completions when <code>OPENAI_API_KEY</code> is set.</small></label>
+        <label className="judge">Judge model<input value={judgeModel} placeholder="server default (LLM_MODEL)" onChange={(event) => setJudgeModel(event.target.value)} /><small>Any OpenAI-compatible endpoint: set <code>LLM_BASE_URL</code>, <code>LLM_API_KEY</code>, <code>LLM_MODEL</code>.</small></label>
       </section>
       <section className="panel"><div className="section-heading"><p className="eyebrow">02 / Rubric</p><p>Weights should total 100. The judge receives these exact criteria.</p></div>
         <div className="rubric-head"><span>Criterion</span><span>Weight</span><span>What good looks like</span></div>{rubric.map((criterion, index) => <div className="rubric-row" key={criterion.name}><input aria-label={`Criterion ${index + 1}`} value={criterion.name} onChange={(e) => updateRubric(index, "name", e.target.value)} /><input aria-label={`${criterion.name} weight`} type="number" min="0" max="100" value={criterion.weight} onChange={(e) => updateRubric(index, "weight", e.target.value)} /><input aria-label={`${criterion.name} description`} value={criterion.description} onChange={(e) => updateRubric(index, "description", e.target.value)} /></div>)}</section>
