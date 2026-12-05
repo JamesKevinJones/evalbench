@@ -81,16 +81,26 @@ that these are demo scores — they are not LLM judgments.
 
 ### Run a live judge
 
-The current server-side adapter uses the OpenAI Chat Completions API. Set an
-API key before starting the server:
+The judge talks to any OpenAI-compatible Chat Completions endpoint, so you can
+switch provider by changing environment variables, with no code change:
+
+| Provider | `LLM_BASE_URL` | Key |
+|---|---|---|
+| OpenAI (default) | unset, or `https://api.openai.com/v1` | `LLM_API_KEY` (or legacy `OPENAI_API_KEY`) |
+| Anthropic | `https://api.anthropic.com/v1/` | `LLM_API_KEY` |
+| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai/` | `LLM_API_KEY` |
+| Groq / OpenRouter / Z.ai | the provider's OpenAI-compatible URL | `LLM_API_KEY` |
+| Ollama (local) | `http://localhost:11434/v1` | none |
 
 ```powershell
-$env:OPENAI_API_KEY="your-key" # PowerShell
+$env:LLM_BASE_URL="http://localhost:11434/v1"  # PowerShell
+$env:LLM_MODEL="qwen3:4b"
 npm run dev
 ```
 
-Then enter an available model name in the **Judge model** field, such as
-`gpt-4.1-mini`. The key stays on the server: it is never sent to the browser.
+`LLM_MODEL` sets the default judge model. A name typed into the **Judge model**
+field overrides it for that run. The key stays on the server: it is never sent
+to the browser.
 
 > Never commit `.env` files or API keys. `.gitignore` already excludes them.
 
@@ -142,13 +152,12 @@ model adapters can be added there without changing the evaluation workflow.
 - Editable evaluation prompt, rubric, weights, and candidate outputs
 - Candidate comparison across providers and prompt variants
 - Auditable leaderboard with rationales and per-criterion scores
-- OpenAI judge adapter with `temperature: 0`
+- Provider-agnostic judge (any OpenAI-compatible endpoint) with `temperature: 0`
 - Deterministic zero-credential demo mode
 - Responsive layout, keyboard-focus states, and status announcements
 
 ## Roadmap
 
-- [ ] Anthropic, Gemini, and OpenAI-compatible judge adapters
 - [ ] Saved runs with rubric and judge-model versioning
 - [ ] Multi-judge consensus and variance reporting
 - [ ] Pairwise judging and blind candidate labels
