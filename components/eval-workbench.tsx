@@ -46,7 +46,7 @@ export function EvalWorkbench() {
     <header><div><p className="eyebrow">Evaluation operations</p><h1>EvalBench<span>.</span></h1></div><p className="header-note">Provider-agnostic, rubric-pinned<br />LLM-as-judge harness</p></header>
     <section className="intro"><p className="eyebrow">Run 014 · draft</p><h2>Score the answers.<br /><em>Keep the evidence.</em></h2><p>A judge can be useful without becoming an oracle. EvalBench records the rubric, candidate output, score, and reason for every decision.</p></section>
     <form onSubmit={evaluate}>
-      <section className="panel setup"><div className="section-heading"><p className="eyebrow">01 / Configure</p><p>All fields are editable. The demo falls back to deterministic sample scores until you add an OpenAI key.</p></div>
+      <section className="panel setup"><div className="section-heading"><p className="eyebrow">01 / Configure</p><p>All fields are editable. The demo falls back to deterministic sample scores until you configure a judge provider.</p></div>
         <label>Evaluation prompt<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={3} /></label>
         <label className="judge">Judge model<input value={judgeModel} placeholder="server default (LLM_MODEL)" onChange={(event) => setJudgeModel(event.target.value)} /><small>Any OpenAI-compatible endpoint: set <code>LLM_BASE_URL</code>, <code>LLM_API_KEY</code>, <code>LLM_MODEL</code>.</small></label>
       </section>
